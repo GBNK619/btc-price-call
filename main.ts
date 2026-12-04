@@ -1,6 +1,6 @@
 // Bitcoin Price Call: writes the director-chosen forecast line to entry.txt,
 // byte for byte, for 21:00 WIB on 5 December 2026.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,4 +11,13 @@ const line =
 
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), line, "utf8");
+
+// Read-back validation: the file on disk must equal the line, 1 to 280 chars.
+const written = readFileSync(join(outDir, "entry.txt"), "utf8");
+if (written !== line) {
+  throw new Error("entry.txt does not match the forecast line");
+}
+if (written.length < 1 || written.length > 280) {
+  throw new Error(`entry.txt is ${written.length} chars, outside the 1-280 gate`);
+}
 console.log(`wrote entry.txt (${line.length} chars)`);
